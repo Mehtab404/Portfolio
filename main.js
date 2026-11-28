@@ -254,50 +254,6 @@ function initDoors() {
   });
 }
 
-/* ---------- Custom cursor over the doors ---------- */
-function initCursor() {
-  const cursor = $('[data-cursor]');
-  const label = $('[data-cursor-label]');
-  const area = $('[data-doors]');
-  if (!cursor || !area) return;
-
-  let enabled = false;
-  let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
-
-  const loop = () => {
-    const ease = media.reducedMotion.matches ? 1 : 0.2;
-    cx += (x - cx) * ease;
-    cy += (y - cy) * ease;
-    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.1 ? requestAnimationFrame(loop) : 0;
-  };
-  const onMove = (e) => {
-    x = e.clientX; y = e.clientY;
-    const link = e.target.closest('.project, .project-demo');
-    const door = e.target.closest('[data-door]');
-    cursor.classList.toggle('is-visible', Boolean(door));
-    cursor.classList.toggle('is-small', Boolean(link));
-    label.textContent = link ? 'View' : 'Open';
-    if (!raf) raf = requestAnimationFrame(loop);
-  };
-  const onLeave = () => cursor.classList.remove('is-visible');
-  const onEnter = (e) => { cx = x = e.clientX; cy = y = e.clientY; };
-
-  const setEnabled = () => {
-    const want = media.finePointer.matches;
-    if (want === enabled) return;
-    enabled = want;
-    root.classList.toggle('has-cursor', want);
-    const m = want ? 'addEventListener' : 'removeEventListener';
-    area[m]('pointerenter', onEnter);
-    area[m]('pointermove', onMove);
-    area[m]('pointerleave', onLeave);
-    if (!want) onLeave();
-  };
-  setEnabled();
-  media.finePointer.addEventListener('change', setEnabled);
-}
-
 /* ---------- About: timeline + rolling year ---------- */
 function initTimeline() {
   const section = $('[data-timeline]');
@@ -426,7 +382,6 @@ safe('reveals', initReveals);
 safe('smooth', () => initSmoothScroll().catch((err) => console.error('[smooth]', err)));
 safe('theme', initTheme);
 safe('doors', initDoors);
-safe('cursor', initCursor);
 safe('timeline', initTimeline);
 safe('year', () => { const el = $('[data-year-now]'); if (el) el.textContent = new Date().getFullYear(); });
 safe('menu', initMenu);

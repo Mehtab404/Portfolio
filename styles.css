@@ -464,24 +464,10 @@ html[data-mode="dark"] .theme-toggle .icon-moon { display: block; }
 .works.is-pinned .doors-viewport { overflow: visible; scroll-snap-type: none; }
 .works.is-pinned .doors { will-change: transform; }
 
-/* ---------- Custom cursor (desktop, fine pointer) ---------- */
-.cursor {
-  position: fixed; top: 0; left: 0; z-index: 90;
-  display: grid; place-items: center;
-  width: 5.5rem; height: 5.5rem;
-  margin: -2.75rem 0 0 -2.75rem;
-  border-radius: 50%;
-  background: var(--fg); color: var(--bg);
-  font-size: var(--fs-xs); font-weight: 500;
-  pointer-events: none;
-  opacity: 0; scale: .3;
-  transition: opacity .3s var(--e-line), scale .5s var(--e-spring);
-}
-.cursor.is-visible { opacity: 1; scale: 1; }
-.cursor.is-small { scale: .55; }
-html.has-cursor .door, html.has-cursor .door * { cursor: none; }
-
 @media (hover: hover) and (pointer: fine) {
+  /* Open instantly on hover, close after a short pause so brushing past a door edge doesn't flap it */
+  .door-leaf { transition-delay: .18s; }
+  .door:hover .door-leaf { transition-delay: 0s; }
   .door:hover .door-leaf { transform: rotateY(88deg); pointer-events: none; }`n  .door:hover .door-leaf > span { opacity: 0; }
   .door-leaf:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .project:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--fg); transform: translateY(-2px); }
