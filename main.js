@@ -201,6 +201,11 @@ function initDoors() {
   };
   setActive(0);
 
+  // When every door fits on screen, the dots follow the hovered door instead of scroll
+  doors.forEach((door, i) => door.addEventListener('pointerenter', () => {
+    if (!section.classList.contains('is-pinned')) setActive(i);
+  }));
+
   // Unpinned (mobile, tablet, reduced motion): native horizontal scroll drives the dots
   const fromNativeScroll = () => {
     const max = viewport.scrollWidth - viewport.clientWidth;
@@ -224,6 +229,15 @@ function initDoors() {
     }
     section.classList.add('is-pinned');
     travel = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    // Not worth pinning for a tiny sideways move (e.g. 4 doors that almost fit)
+    if (travel < 80) {
+      section.classList.remove('is-pinned');
+      section.style.height = '';
+      track.style.transform = '';
+      travel = 0;
+      fromNativeScroll();
+      return;
+    }
     section.style.height = `${window.innerHeight + travel}px`;
   };
 
@@ -251,6 +265,7 @@ function initDoors() {
     const door = e.target.closest('[data-door]');
     if (!door) return;
     const i = doors.indexOf(door);
+    if (!section.classList.contains('is-pinned')) setActive(i);
     if (section.classList.contains('is-pinned') && travel) {
       const start = section.getBoundingClientRect().top + window.scrollY;
       const target = start + (i / (doors.length - 1)) * travel;
