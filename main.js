@@ -273,7 +273,7 @@ function initCursor() {
   };
   const onMove = (e) => {
     x = e.clientX; y = e.clientY;
-    const link = e.target.closest('.project');
+    const link = e.target.closest('.project, .project-demo');
     const door = e.target.closest('[data-door]');
     cursor.classList.toggle('is-visible', Boolean(door));
     cursor.classList.toggle('is-small', Boolean(link));

@@ -28,7 +28,7 @@ Static hosting. On Netlify or Vercel, point the site at the repo root with no bu
 
 ## Placeholders to replace
 
-Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[EMAIL]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[LOCATION]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`, and `[DESCRIPTION]` on projects whose repos have no description yet. Also:
+Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`, and `[DESCRIPTION]` on projects whose repos have no description yet. Also:
 
 - Replace `assets/portrait-placeholder.svg` with a cut-out portrait in WebP and update the `<img>` in the hero.
 - Set the real start year on each timeline entry's `data-year` (it drives the rolling counter).

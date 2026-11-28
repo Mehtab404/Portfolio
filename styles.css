@@ -403,6 +403,24 @@ html[data-mode="dark"] .theme-toggle .icon-moon { display: block; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .project-meta { font-size: var(--fs-xs); color: var(--accent); font-weight: 500; }
+.project-item { position: relative; }
+.project-item .project-name { padding-right: 4.5rem; }
+.project-demo {
+  position: absolute; top: .6rem; right: .6rem;
+  display: inline-flex; align-items: center; gap: .3rem;
+  height: 1.9rem;
+  padding: 0 .75rem;
+  border-radius: var(--r-pill);
+  background: var(--fg); color: var(--bg);
+  font-size: var(--fs-xs); font-weight: 500; white-space: nowrap;
+  transition: transform .5s var(--e-spring);
+}
+/* Invisible 44px hit area around the small pill */
+.project-demo::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: max(100%, var(--tap)); height: var(--tap);
+  translate: -50% -50%;
+}
 
 /* Open state: tap/click (.is-open), keyboard (:focus-within on the room), hover (fine pointers only) */
 .door.is-open .door-leaf,
@@ -467,6 +485,7 @@ html.has-cursor .door, html.has-cursor .door * { cursor: none; }
   .door:hover .door-leaf { transform: rotateY(88deg); pointer-events: none; }`n  .door:hover .door-leaf > span { opacity: 0; }
   .door-leaf:hover { box-shadow: inset 0 0 0 1px var(--fg); }
   .project:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--fg); transform: translateY(-2px); }
+  .project-demo:hover { transform: translateY(-2px); }
 }
 
 /* ---------- About: timeline ---------- */
