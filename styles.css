@@ -568,7 +568,7 @@ html.js .tl-item:not(.is-active) .tl-body { opacity: .45; }
 .footer-list { display: grid; gap: .25rem; }
 .footer-links { gap: 0; }
 .site-footer .status-chip { background: var(--bg); }
-.footer-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--tap); }
+.footer-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--tap); min-width: var(--tap); }
 
 .footer-bottom {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
@@ -624,3 +624,26 @@ html.js .tl-item:not(.is-active) .tl-body { opacity: .45; }
 /* Theme crossfade (View Transitions API) */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: .5s; animation-timing-function: var(--e-line); }
+
+/* ---------- Reduced motion: no smooth scroll, pinning (handled in JS), reveals or loops ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  html.js .rv { opacity: 1; translate: none; }
+  html.js .line-in { transform: none; }
+  html.js .loader { display: none; }
+  .status-dot, .scroll-hint-line::after { animation: none; }
+  .scroll-hint-line::after { transform: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* ---------- Forced colors (Windows high contrast) ---------- */
+@media (forced-colors: active) {
+  .door-leaf, .project, .info-card, .nav ul { border: 1px solid CanvasText; }
+  .doors-dots span.is-active, .timeline-fill { background: Highlight; }
+}

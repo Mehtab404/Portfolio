@@ -2,6 +2,8 @@
 
 Source spec: `CLAUDE-Mehtab-portfolio-7477bbc4.md.txt`. Each phase ends with a commit and a push to `origin/main`.
 
+Status: all 7 phases done and pushed. Checked at 375, 768 and 1440 px in light, dark and reduced-motion modes.
+
 | # | Phase | Output | Commit message |
 |---|-------|--------|----------------|
 | 1 | Scaffold | `index.html`, `styles.css` (tokens, fluid sizing, base), `main.js`, `vendor/lenis.min.mjs`, `fonts/` (Onest variable woff2), `assets/`, `.gitignore`, `README.md` | `chore: scaffold static site with design tokens, Onest font and Lenis` |
