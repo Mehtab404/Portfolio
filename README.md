@@ -30,7 +30,7 @@ Static hosting. On Netlify or Vercel, point the site at the repo root with no bu
 
 Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`, and `[DESCRIPTION]` on projects whose repos have no description yet. Also:
 
-- Replace `assets/portrait-placeholder.svg` with a cut-out portrait in WebP and update the `<img>` in the hero.
+- Portrait: `assets/portrait-480.webp` and `portrait-900.webp` (WebP, served with `srcset`). To change it, replace both files at the same 3:4 ratio.
 - Set the real start year on each timeline entry's `data-year` (it drives the rolling counter).
 - After deploying, make `og:image` absolute (`https://your-domain/assets/og-image.png`) and add `og:url`, a `<link rel="canonical">` and `"url"` in the JSON-LD.
 - Remove the "Available for work" chips in the hero and footer if you are not taking work.

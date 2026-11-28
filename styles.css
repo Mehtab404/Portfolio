@@ -238,13 +238,19 @@ html[data-mode="dark"] .theme-toggle .icon-moon { display: block; }
 .role.is-active { opacity: 1; transform: rotateX(0); }
 .role.is-leaving { opacity: 0; transform: rotateX(90deg); }
 
+/* Portrait in an arched "door" frame (3:4 photo; vertical radius 37.5% = half the width) */
 .hero-portrait {
   position: absolute; z-index: 1;
-  right: -2.5rem; bottom: -1.25rem;
-  width: 82%;
+  right: var(--gutter); bottom: 12.5rem;
+  width: 58%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% var(--r-card-sm) var(--r-card-sm) / 37.5% 37.5% var(--r-card-sm) var(--r-card-sm);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 2rem 4rem -2rem color-mix(in srgb, var(--fg) 35%, transparent);
   pointer-events: none;
 }
-.hero-portrait img { width: 100%; }
+.hero-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 
 .hero-foot {
   position: relative; z-index: 3;
@@ -287,14 +293,14 @@ html[data-mode="dark"] .theme-toggle .icon-moon { display: block; }
 
 @media (min-width: 640px) {
   .line-roles { font-size: .72em; }
-  .hero-portrait { right: 0; width: 56%; bottom: -1.5rem; }
+  .hero-portrait { width: 40%; bottom: 4rem; right: calc(var(--gutter) + 3rem); }
   .info-card { width: 24rem; padding: 1.5rem; border-radius: var(--r-card); }
 }
 
 @media (min-width: 1024px) {
   .hero { padding-top: calc(var(--header-h) + 3rem); padding-bottom: 2.5rem; }
   .hero-title { margin-top: 2rem; }
-  .hero-portrait { right: 2rem; width: 36rem; bottom: -2.5rem; }
+  .hero-portrait { width: 30rem; bottom: 0; right: var(--gutter); border-radius: 50% 50% var(--r-card) var(--r-card) / 37.5% 37.5% var(--r-card) var(--r-card); }
   .info-card { width: 25rem; padding: 1.75rem; }
   .info-actions .btn { padding: 0 1.15rem; font-size: var(--fs-sm); }
   .scroll-hint { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); flex-direction: column; }
