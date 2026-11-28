@@ -342,6 +342,7 @@ safe('theme', initTheme);
 safe('doors', initDoors);
 safe('cursor', initCursor);
 safe('timeline', initTimeline);
+safe('year', () => { const el = $('[data-year-now]'); if (el) el.textContent = new Date().getFullYear(); });
 safe('menu', initMenu);
 safe('header', initHeader);
 safe('roles', initRoles);
