@@ -158,8 +158,14 @@ function initDoors() {
   const viewport = $('[data-doors-viewport]', section);
   const track = $('[data-doors]', section);
   const doors = $$('[data-door]', section);
-  const dots = $$('[data-doors-dots] span', section);
   const indexLabel = $('[data-doors-index]', section);
+
+  // Dots and total are generated from the doors, so adding a door needs no other edits
+  const dotsWrap = $('[data-doors-dots]', section);
+  if (dotsWrap) dotsWrap.innerHTML = doors.map(() => '<span></span>').join('');
+  const dots = dotsWrap ? $$('span', dotsWrap) : [];
+  const totalLabel = $('[data-doors-total]', section);
+  if (totalLabel) totalLabel.textContent = String(doors.length).padStart(2, '0');
 
   // Tap / click / Enter toggles a door
   doors.forEach((door) => {

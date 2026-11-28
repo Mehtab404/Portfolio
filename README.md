@@ -28,12 +28,16 @@ Static hosting. On Netlify or Vercel, point the site at the repo root with no bu
 
 ## Placeholders to replace
 
-Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`, and `[DESCRIPTION]` on projects whose repos have no description yet. Also:
+Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`. Also:
 
 - Portrait: `assets/portrait-480.webp` and `portrait-900.webp` (WebP, served with `srcset`). To change it, replace both files at the same 3:4 ratio.
 - Set the real start year on each timeline entry's `data-year` (it drives the rolling counter).
 - After deploying, make `og:image` absolute (`https://your-domain/assets/og-image.png`) and add `og:url`, a `<link rel="canonical">` and `"url"` in the JSON-LD.
 - Remove the "Available for work" chips in the hero and footer if you are not taking work.
+
+## Projects
+
+Each door in `#works` shows a short teaser and links to a full write-up in `#projects` (`<article class="case">`). To add a project, copy one door `<li>` and one `<article>`; the dots and door count update automatically.
 
 ## Accessibility and motion
 
