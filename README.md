@@ -30,14 +30,14 @@ Static hosting. On Netlify or Vercel, point the site at the repo root with no bu
 
 Search `index.html` for `[` to find them: `[ONE-LINE INTRO]`, `[LINKEDIN]`, `[X]`, `[INSTAGRAM]`, `[COLLEGE]`, `[DEGREE]`, `[YEARS]`, `[ROLE]`, `[COMPANY]`. Also:
 
-- Portrait: `assets/portrait-480.webp` and `portrait-900.webp` (WebP, served with `srcset`). To change it, replace both files at the same 3:4 ratio.
+- Portrait: `assets/portrait-cutout-480.webp` and `portrait-cutout-900.webp` (transparent grayscale cutout, served with `srcset`). They were made with rembg (isnet-general-use) in a throwaway venv; nothing from it ships with the site.
 - Set the real start year on each timeline entry's `data-year` (it drives the rolling counter).
 - After deploying, make `og:image` absolute (`https://your-domain/assets/og-image.png`) and add `og:url`, a `<link rel="canonical">` and `"url"` in the JSON-LD.
 - Remove the "Available for work" chips in the hero and footer if you are not taking work.
 
 ## Projects
 
-Each door in `#works` shows a short teaser and links to a full write-up in `#projects` (`<article class="case">`). To add a project, copy one door `<li>` and one `<article>`; the dots and door count update automatically.
+Each door in `#works` links to a full write-up in `#projects` (`<article class="case">`). The door colour is `--door-c`, the nameplate text is `.door-plate`, and the cursor badge text is `data-badge`. To add a project, copy one door `<li>` and one `<article>`.
 
 ## Accessibility and motion
 
