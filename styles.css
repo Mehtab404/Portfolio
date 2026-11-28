@@ -1,0 +1,49 @@
+/* Non-critical styles. Design tokens live in the inline <style> in index.html. */
+
+/* ---------- Base ---------- */
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: .25rem;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: .75rem; left: .75rem;
+  z-index: 1000;
+  padding: .75rem 1.25rem;
+  min-height: var(--tap);
+  display: inline-flex; align-items: center;
+  border-radius: var(--r-pill);
+  background: var(--fg); color: var(--bg);
+  font-size: var(--fs-sm); font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform .3s var(--e-soft);
+}
+.skip-link:focus-visible { transform: none; }
+
+/* Hide scrollbars visually on any scrollable element, keep scrolling */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
