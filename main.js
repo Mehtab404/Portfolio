@@ -283,9 +283,65 @@ function initCursor() {
   media.finePointer.addEventListener('change', setEnabled);
 }
 
+/* ---------- About: timeline + rolling year ---------- */
+function initTimeline() {
+  const section = $('[data-timeline]');
+  if (!section) return;
+  const items = $$('.tl-item', section);
+  const fill = $('[data-timeline-fill]', section);
+  const yearEl = $('[data-year-counter]', section);
+  const list = $('.timeline', section);
+  if (!items.length || !list) return;
+
+  // Build one 0-9 strip per digit
+  const startYear = items[0].dataset.year || yearEl.textContent.trim();
+  yearEl.textContent = '';
+  const strips = [...startYear].map(() => {
+    const digit = document.createElement('span');
+    digit.className = 'year-digit';
+    const strip = document.createElement('span');
+    strip.className = 'year-strip';
+    strip.innerHTML = '0123456789'.split('').map((d) => `<span>${d}</span>`).join('');
+    digit.appendChild(strip);
+    yearEl.appendChild(digit);
+    return strip;
+  });
+  let shownYear = '';
+  const setYear = (year) => {
+    if (year === shownYear) return;
+    shownYear = year;
+    [...year].forEach((d, i) => {
+      if (strips[i]) strips[i].style.transform = `translateY(${-Number(d)}em)`;
+    });
+  };
+  setYear(startYear);
+
+  let activeIndex = -1;
+  const update = () => {
+    const mid = window.innerHeight * 0.55;
+    let idx = 0;
+    items.forEach((item, i) => { if (item.getBoundingClientRect().top < mid) idx = i; });
+    if (idx !== activeIndex) {
+      activeIndex = idx;
+      items.forEach((item, i) => item.classList.toggle('is-active', i <= idx));
+      setYear(items[idx].dataset.year || startYear);
+    }
+    if (fill) {
+      // Fill down to the viewport line, but never past the last entry's dot
+      const track = fill.parentElement.getBoundingClientRect();
+      const lastTop = items[items.length - 1].getBoundingClientRect().top;
+      const px = clamp(mid - track.top, 0, lastTop - track.top + 8);
+      fill.style.transform = `scaleY(${track.height ? px / track.height : 0})`;
+    }
+  };
+  update();
+  onScrollFrame(update);
+}
+
 safe('theme', initTheme);
 safe('doors', initDoors);
 safe('cursor', initCursor);
+safe('timeline', initTimeline);
 safe('menu', initMenu);
 safe('header', initHeader);
 safe('roles', initRoles);
