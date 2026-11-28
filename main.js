@@ -14,6 +14,9 @@ function safe(name, fn) {
   try { return fn(); } catch (err) { console.error(`[${name}]`, err); }
 }
 
+root.classList.add('js-ok');
+let lenis = null;
+
 /* ---------- Theme ---------- */
 const THEME_COLORS = { light: '#E9E4DE', dark: '#171514' };
 
@@ -32,7 +35,12 @@ function initTheme() {
   btn?.addEventListener('click', () => {
     const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('mode', next); } catch {}
-    applyMode(next);
+    // Crossfade with the View Transitions API where supported; instant swap otherwise
+    if (document.startViewTransition && !media.reducedMotion.matches) {
+      document.startViewTransition(() => applyMode(next));
+    } else {
+      applyMode(next);
+    }
   });
 
   // Follow the system setting until the user picks a mode
@@ -49,17 +57,23 @@ function initMenu() {
   const openBtn = $('[data-menu-open]');
   if (!dialog || !openBtn || typeof dialog.showModal !== 'function') return;
 
-  const close = () => dialog.open && dialog.close();
+  // Restart Lenis synchronously so a scroll queued by the clicked link is not ignored
+  const close = () => { lenis?.start(); if (dialog.open) dialog.close(); };
+  let navigating = false;
   openBtn.addEventListener('click', () => {
     dialog.showModal();
     root.classList.add('menu-open');
+    lenis?.stop();
   });
   $('[data-menu-close]', dialog)?.addEventListener('click', close);
   dialog.addEventListener('close', () => {
     root.classList.remove('menu-open');
-    openBtn.focus();
+    lenis?.start();
+    // After choosing a link, focus moves to the target section instead of back to the button
+    if (!navigating) openBtn.focus({ preventScroll: true });
+    navigating = false;
   });
-  $$('a[href^="#"]', dialog).forEach((a) => a.addEventListener('click', close));
+  $$('a[href^="#"]', dialog).forEach((a) => a.addEventListener('click', () => { navigating = true; close(); }));
   media.desktop.addEventListener('change', (e) => e.matches && close());
 }
 
@@ -234,7 +248,8 @@ function initDoors() {
     if (section.classList.contains('is-pinned') && travel) {
       const start = section.getBoundingClientRect().top + window.scrollY;
       const target = start + (i / (doors.length - 1)) * travel;
-      window.scrollTo({ top: target, behavior: 'instant' });
+      if (lenis) lenis.scrollTo(target, { immediate: true });
+      else window.scrollTo({ top: target, behavior: 'instant' });
     }
   });
 }
@@ -338,6 +353,77 @@ function initTimeline() {
   onScrollFrame(update);
 }
 
+/* ---------- Loader + reveal-on-load ---------- */
+function initReveals() {
+  // Stagger hero items in reading order
+  $$('#home .rv, #home .rv-lines').forEach((el, i) => el.style.setProperty('--rv-delay', `${0.08 * i}s`));
+
+  const targets = $$('.rv, .rv-lines');
+  if (!('IntersectionObserver' in window)) { targets.forEach((el) => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  targets.forEach((el) => io.observe(el));
+}
+
+function initLoader() {
+  const minTime = media.reducedMotion.matches ? 0 : 900;
+  const started = performance.now();
+  const fonts = document.fonts?.ready ?? Promise.resolve();
+  const timeout = new Promise((r) => setTimeout(r, 2500));
+  Promise.race([fonts, timeout]).then(() => {
+    const wait = Math.max(0, minTime - (performance.now() - started));
+    setTimeout(() => {
+      document.body.classList.add('ready');
+      // Remove the loader from the accessibility tree and layout once it has slid away
+      setTimeout(() => $('[data-loader]')?.remove(), 1200);
+    }, wait);
+  });
+}
+
+/* ---------- Smooth scroll (Lenis) + in-page anchors ---------- */
+async function initSmoothScroll() {
+  const enable = async () => {
+    if (lenis || media.reducedMotion.matches) return;
+    const { default: Lenis } = await import('lenis');
+    lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1 });
+  };
+  const disable = () => { lenis?.destroy(); lenis = null; };
+
+  await enable().catch((err) => console.error('[lenis]', err));
+  media.reducedMotion.addEventListener('change', (e) => (e.matches ? disable() : enable()));
+
+  // Anchor links: scroll (smoothly if Lenis is on), then move focus for keyboard users
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    e.preventDefault();
+    const focusTarget = () => {
+      if (!target.hasAttribute('tabindex') && !target.matches('a, button, input, select, textarea')) {
+        target.setAttribute('tabindex', '-1');
+      }
+      target.focus({ preventScroll: true });
+    };
+    if (lenis) {
+      lenis.scrollTo(target, { duration: 1.2, onComplete: focusTarget });
+    } else {
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      focusTarget();
+    }
+    history.replaceState(null, '', `#${id}`);
+  });
+}
+
+safe('loader', initLoader);
+safe('reveals', initReveals);
+safe('smooth', () => initSmoothScroll().catch((err) => console.error('[smooth]', err)));
 safe('theme', initTheme);
 safe('doors', initDoors);
 safe('cursor', initCursor);
