@@ -122,7 +122,170 @@ function initRoles() {
   media.reducedMotion.addEventListener('change', (e) => (e.matches ? stop() : start()));
 }
 
+/* ---------- Works: doors ---------- */
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+// Shared scroll hooks so smooth scroll (added later) and native scroll drive the same updates
+const scrollHandlers = new Set();
+const onScrollFrame = (fn) => scrollHandlers.add(fn);
+let scrollQueued = false;
+function runScrollHandlers() {
+  scrollQueued = false;
+  scrollHandlers.forEach((fn) => fn(window.scrollY));
+}
+window.addEventListener('scroll', () => {
+  if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(runScrollHandlers); }
+}, { passive: true });
+window.addEventListener('resize', () => requestAnimationFrame(runScrollHandlers));
+
+function initDoors() {
+  const section = $('[data-works]');
+  if (!section) return;
+  const viewport = $('[data-doors-viewport]', section);
+  const track = $('[data-doors]', section);
+  const doors = $$('[data-door]', section);
+  const dots = $$('[data-doors-dots] span', section);
+  const indexLabel = $('[data-doors-index]', section);
+
+  // Tap / click / Enter toggles a door
+  doors.forEach((door) => {
+    const btn = $('[data-door-toggle]', door);
+    const skill = $('.door-skill', door)?.textContent.trim();
+    const count = $('.door-count', door)?.textContent.trim();
+    const sync = () => {
+      const open = door.classList.contains('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', `${open ? 'Close' : 'Open'} the ${skill} door, ${count}`);
+    };
+    btn.addEventListener('click', () => {
+      door.classList.toggle('is-open');
+      sync();
+      if (door.classList.contains('is-open') && !media.finePointer.matches) {
+        $('.project', door)?.focus({ preventScroll: true });
+      }
+    });
+    door.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && door.classList.contains('is-open')) {
+        door.classList.remove('is-open'); sync(); btn.focus();
+      }
+    });
+  });
+
+  let active = -1;
+  const setActive = (i) => {
+    i = clamp(i, 0, doors.length - 1);
+    if (i === active) return;
+    active = i;
+    dots.forEach((d, n) => d.classList.toggle('is-active', n === i));
+    if (indexLabel) indexLabel.textContent = String(i + 1).padStart(2, '0');
+  };
+  setActive(0);
+
+  // Unpinned (mobile, tablet, reduced motion): native horizontal scroll drives the dots
+  const fromNativeScroll = () => {
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    setActive(Math.round((max > 0 ? viewport.scrollLeft / max : 0) * (doors.length - 1)));
+  };
+  viewport.addEventListener('scroll', () => {
+    if (!section.classList.contains('is-pinned')) requestAnimationFrame(fromNativeScroll);
+  }, { passive: true });
+
+  // Pinned (desktop + motion allowed): vertical scroll moves the doors sideways
+  let travel = 0;
+  const shouldPin = () => media.desktop.matches && !media.reducedMotion.matches;
+
+  const measure = () => {
+    if (!shouldPin()) {
+      section.classList.remove('is-pinned');
+      section.style.height = '';
+      track.style.transform = '';
+      fromNativeScroll();
+      return;
+    }
+    section.classList.add('is-pinned');
+    travel = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    section.style.height = `${window.innerHeight + travel}px`;
+  };
+
+  const update = (y) => {
+    if (!section.classList.contains('is-pinned')) return;
+    const start = section.getBoundingClientRect().top + y;
+    const p = travel ? clamp((y - start) / travel, 0, 1) : 0;
+    track.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
+    setActive(Math.round(p * (doors.length - 1)));
+  };
+
+  measure();
+  update(window.scrollY);
+  onScrollFrame(update);
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { measure(); update(window.scrollY); }, 120);
+  });
+  media.desktop.addEventListener('change', () => { measure(); update(window.scrollY); });
+  media.reducedMotion.addEventListener('change', () => { measure(); update(window.scrollY); });
+
+  // Keyboard focus on a door off-screen: bring it into view
+  section.addEventListener('focusin', (e) => {
+    const door = e.target.closest('[data-door]');
+    if (!door) return;
+    const i = doors.indexOf(door);
+    if (section.classList.contains('is-pinned') && travel) {
+      const start = section.getBoundingClientRect().top + window.scrollY;
+      const target = start + (i / (doors.length - 1)) * travel;
+      window.scrollTo({ top: target, behavior: 'instant' });
+    }
+  });
+}
+
+/* ---------- Custom cursor over the doors ---------- */
+function initCursor() {
+  const cursor = $('[data-cursor]');
+  const label = $('[data-cursor-label]');
+  const area = $('[data-doors]');
+  if (!cursor || !area) return;
+
+  let enabled = false;
+  let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+
+  const loop = () => {
+    const ease = media.reducedMotion.matches ? 1 : 0.2;
+    cx += (x - cx) * ease;
+    cy += (y - cy) * ease;
+    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.1 ? requestAnimationFrame(loop) : 0;
+  };
+  const onMove = (e) => {
+    x = e.clientX; y = e.clientY;
+    const link = e.target.closest('.project');
+    const door = e.target.closest('[data-door]');
+    cursor.classList.toggle('is-visible', Boolean(door));
+    cursor.classList.toggle('is-small', Boolean(link));
+    label.textContent = link ? 'View' : 'Open';
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
+  const onLeave = () => cursor.classList.remove('is-visible');
+  const onEnter = (e) => { cx = x = e.clientX; cy = y = e.clientY; };
+
+  const setEnabled = () => {
+    const want = media.finePointer.matches;
+    if (want === enabled) return;
+    enabled = want;
+    root.classList.toggle('has-cursor', want);
+    const m = want ? 'addEventListener' : 'removeEventListener';
+    area[m]('pointerenter', onEnter);
+    area[m]('pointermove', onMove);
+    area[m]('pointerleave', onLeave);
+    if (!want) onLeave();
+  };
+  setEnabled();
+  media.finePointer.addEventListener('change', setEnabled);
+}
+
 safe('theme', initTheme);
+safe('doors', initDoors);
+safe('cursor', initCursor);
 safe('menu', initMenu);
 safe('header', initHeader);
 safe('roles', initRoles);
